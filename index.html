@@ -1,0 +1,241 @@
+<!DOCTYPE html><html><head>
+<title>LIET Notes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#0b1324;--card:#0f1933;--text:#fff;--sub:#9aa6c2;
+ --cs:#2f6cff;--math:#9d4edd;--phy:#1fa8ff;--eco:#3cb371;
+ --chem:#ff6f61;--labs:#ffaa00;--nc:#ff3e8d;
+}
+.light{
+ --bg:#ffffff;--card:#ffffff;--text:#0b1324;--sub:#4a566f;
+}
+
+body{margin:0;font-family:Poppins,Arial;background:var(--bg);color:var(--text)}
+.nav{display:flex;justify-content:space-between;padding:25px 60px}
+.logo{font-size:28px;font-weight:700}
+.toggle{padding:8px 15px;border-radius:25px;border:1px solid var(--sub);background:none;color:var(--text)}
+.hero{text-align:center}
+.hero h1{font-family:"Playfair Display",serif;font-size:75px;margin:10px 0}
+body:not(.light) .hero h1{color:#dce8ff;text-shadow:0 0 6px #fff}
+.searchBox{text-align:center;margin:25px}
+.searchBox input{width:80%;padding:14px;border-radius:30px;border:2px solid #6ea0ff;font-size:18px}
+.categories{text-align:center;margin:25px 0 35px}
+.categories button{padding:10px 18px;margin:6px;border-radius:20px;font-weight:700;color:#fff;border:none}
+#all{background:#445}#cs{background:var(--cs)}#math{background:var(--math)}
+#phy{background:var(--phy)}#eco{background:var(--eco)}
+#chem{background:var(--chem)}#labs{background:var(--labs);color:black}
+#nc{background:var(--nc)}
+
+.container{max-width:1200px;margin:auto}
+.cards{display:flex;flex-wrap:wrap;gap:35px;justify-content:center;padding-bottom:80px}
+
+.card{
+ width:220px;padding:12px;border-radius:18px;
+ background:linear-gradient(145deg,#101b39,#0c1328);
+ border:1px solid rgba(255,255,255,.15);transition:.3s
+}
+.light .card{background:#fff;border:1px solid #cfd6ff}
+
+.thumb{width:100%;height:180px;border-radius:10px;margin-bottom:10px}
+.tag{padding:6px 10px;border-radius:20px;font-size:12px;background:#ffffff25;font-weight:700}
+.small{font-size:12px;color:var(--sub)}
+.date{font-size:12px;color:#8ec7ff}
+.light .small{color:#444}.light .date{color:#0064ff}
+
+.btn{width:100%;padding:10px;border-radius:10px;border:none;background:#1f9cff;color:#fff}
+
+/* upload floating */
+.upload-btn{
+ position:fixed;right:30px;bottom:30px;
+ background:#ffd633;color:#000;padding:18px 28px;
+ border-radius:50px;border:none;font-weight:900
+}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:#0007;display:none;justify-content:center;align-items:center}
+.modalBox{
+ width:450px;background:var(--card);padding:25px;border-radius:18px;
+ border:1px solid rgba(255,255,255,.2)
+}
+.modalBox h3{margin-top:0}
+.close{color:red;font-size:20px;font-weight:900;text-align:right;cursor:pointer}
+
+/* styled inputs */
+select,input{
+ width:100%;padding:12px;border-radius:10px;border:2px solid #6ea0ff;
+ margin:8px 0 14px 0;font-size:14px;background:#fff;color:#000
+}
+.light select,.light input{color:#000}
+
+/* Frame */
+.previewFrame{width:100%;height:300px;border-radius:10px;border:none;margin-top:8px}
+
+/* PROGRESS BAR */
+#progressWrap{width:100%;height:12px;background:#ffffff30;border-radius:20px;margin-top:10px;display:none}
+#progressBar{width:0%;height:12px;border-radius:20px;background:#27ff8a;transition:.25s}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+ <div class="logo">📚 LIET Notes</div>
+ <button class="toggle" onclick="toggleMode()">Toggle Theme</button>
+</div>
+
+<div class="hero">
+ <h1>LIET NOTES</h1>
+ <p>View / Upload Notes</p>
+</div>
+
+<div class="searchBox">
+ <input id="search" placeholder="Search notes..." onkeyup="searchNotes()">
+</div>
+
+<div class="categories">
+ <button id="all" onclick="filter('All')">All</button>
+ <button id="cs" onclick="filter('Computer Science')">Computer Science</button>
+ <button id="math" onclick="filter('Mathematics')">Mathematics</button>
+ <button id="phy" onclick="filter('Physics')">Physics</button>
+ <button id="eco" onclick="filter('Economics')">Economics</button>
+ <button id="chem" onclick="filter('Chemistry')">Chemistry</button>
+ <button id="labs" onclick="filter('Labs')">Labs</button>
+ <button id="nc" onclick="filter('Non-Credit')">Non-Credit</button>
+</div>
+
+<div class="container">
+ <div id="list" class="cards"></div>
+</div>
+
+<button class="upload-btn" onclick="openUpload()">Upload PDF</button>
+
+<!-- Upload Modal -->
+<div id="modal" class="modal">
+<div class="modalBox">
+<div class="close" onclick="closeUpload()">X</div>
+<h3>Upload PDF</h3>
+
+<select id="cat">
+ <option>Computer Science</option><option>Mathematics</option>
+ <option>Physics</option><option>Economics</option>
+ <option>Chemistry</option><option>Labs</option>
+ <option>Non-Credit</option>
+</select>
+
+<input id="title" placeholder="Title">
+<input type="file" id="file" accept="application/pdf" onchange="previewPDF()">
+<iframe id="preview" class="previewFrame"></iframe>
+
+<div id="progressWrap"><div id="progressBar"></div></div>
+
+<button class="btn" onclick="upload()">Upload</button>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<script>
+// supabase
+const client=supabase.createClient(
+ "https://atndcpdselnzmphohqvc.supabase.co",
+ "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0bmRjcGRzZWxuem1waG9ocXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyNjQyMzEsImV4cCI6MjA4Mjg0MDIzMX0.wXrd3ntL9DUR279JV04_SIBrg26wC3A8yqGk1-Makd0"
+);
+
+// theme
+if(localStorage.getItem("theme")==="light")document.body.classList.add("light");
+function toggleMode(){
+ document.body.classList.toggle("light");
+ localStorage.setItem("theme",document.body.classList.contains("light")?"light":"dark");
+}
+
+// modal
+const modal=document.getElementById("modal");
+function openUpload(){modal.style.display="flex";preview.src="";progressWrap.style.display="none";progressBar.style.width="0%"}
+function closeUpload(){modal.style.display="none"}
+
+// preview
+function previewPDF(){
+ let f=file.files[0];if(!f)return;
+ preview.src=URL.createObjectURL(f);
+}
+
+// load notes
+let all=[],list=document.getElementById("list");
+async function load(){
+ let{data}=await client.from("notes").select("*").order("inserted_at",{ascending:false});
+ all=data||[];render(all);
+}
+load();
+
+// thumbnails
+async function generateThumb(url,id){
+ try{
+  const pdf=await pdfjsLib.getDocument(url).promise;
+  const page=await pdf.getPage(1);
+  const v=page.getViewport({scale:.45});
+  const c=document.getElementById(id),x=c.getContext("2d");
+  c.width=v.width;c.height=v.height;
+  await page.render({canvasContext:x,viewport:v}).promise;
+ }catch{}
+}
+
+function render(a){
+ list.innerHTML="";
+ a.forEach(n=>{
+  const id="t"+n.id;
+  list.innerHTML+=`
+  <div class="card">
+   <canvas id="${id}" class="thumb"></canvas>
+   <span class="tag">${n.category}</span>
+   <h2>${n.title}</h2>
+   <p class="small">${n.size}</p>
+   <p class="date">Uploaded: ${new Date(n.inserted_at).toLocaleDateString()}</p>
+   <button class="btn" onclick="window.open('${n.url}')">Open PDF</button>
+  </div>`;
+  setTimeout(()=>generateThumb(n.url,id),100);
+ });
+}
+
+function filter(c){render(c==="All"?all:all.filter(n=>n.category===c))}
+function searchNotes(){let q=search.value.toLowerCase();render(all.filter(n=>n.title.toLowerCase().includes(q)))}
+
+// progress
+let progressWrap=document.getElementById("progressWrap");
+let progressBar=document.getElementById("progressBar");
+function fakeProgress(){
+ progressWrap.style.display="block";
+ let p=5;progressBar.style.width=p+"%";
+ window._p=setInterval(()=>{if(p<90)p+=3,progressBar.style.width=p+"%"},120);
+}
+function finishProgress(){
+ clearInterval(window._p);
+ progressBar.style.width="100%";
+ setTimeout(()=>progressWrap.style.display="none",500);
+}
+
+// upload
+async function upload(){
+ let t=title.value,c=cat.value,f=file.files[0];
+ if(!t||!f)return alert("Fill everything");
+
+ fakeProgress();
+ let name=Date.now()+"-"+f.name;
+ let{error}=await client.storage.from("notes").upload(name,f);
+ if(error)return alert("Upload failed");
+
+ let{data:u}=client.storage.from("notes").getPublicUrl(name);
+ await client.from("notes").insert({
+  title:t,category:c,url:u.publicUrl,size:(f.size/1024/1024).toFixed(1)+" MB"
+ });
+
+ finishProgress();
+ alert("Uploaded!");
+ closeUpload();
+ load();
+}
+</script>
+</body></html>
